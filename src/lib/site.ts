@@ -297,6 +297,7 @@ export const brandInfo: Record<string, BrandInfo> = {
   // Haute Sauce is Bengaluru), so the less obvious ones were each confirmed
   // against the brand's own site or press before being tagged.
   "MIRAGGIO": { tier: "8-figure brand", country: "India" },
+  "Ember": { country: "India" },
   "Mars By GHC": { tier: "7-figure brand", country: "India" },
   "V-Guard Industries Limited": { country: "India" },
   "bearhouseindia": { country: "India" },
@@ -341,6 +342,7 @@ export const customerLogoCount = 8;
 // each was fetched from that brand's own site and verified.
 export const extraReviewLogos: Record<string, string> = {
   "V-Guard Industries Limited": "/customers/vguard.png",
+  "Ember": "/customers/ember.png", // embercookware.com
   "PairieTales": "/customers/pairietales.png",
   "litemed": "/customers/litemed.png",
   "Muffynn": "/customers/muffynn.png",

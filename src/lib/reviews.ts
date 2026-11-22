@@ -13,6 +13,17 @@ export interface Review {
 // Color is reassigned at render time (see app/reviews/page.tsx).
 export const reviews: Review[] = [
   {
+    // added by hand from the App Store listing (not in the CSV export)
+    id: "ember-2026-11-10",
+    name: "Ember",
+    date: "NOVEMBER 10, 2026",
+    rating: 5,
+    content: "We've had a great experience with ClickPost Order Editing. In just one month, we've seen 718 order edits, ₹35,900 in support cost savings, and ₹59,075 in additional upsell revenue.\nA special thanks to Smit from the ClickPost support team for his excellent support, quick responses, and help whenever needed.\nReally happy with the app and the overall experience.",
+    color: "orange",
+    font: "sans",
+    logoType: null,
+  },
+  {
     id: "2236534",
     name: "bearhouseindia",
     date: "JUNE 9, 2026",

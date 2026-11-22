@@ -39,6 +39,15 @@ const TESTIMONIALS: Testimonial[] = [
     content: fromStore("2199769"),
   },
   {
+    brand: "Ember",
+    logo: "/customers/ember.png",
+    photo: "/customers/photos/ember.jpg",
+    focus: "50% 40%",
+    meta: brandInfo["Ember"]?.country,
+    date: "November 2026",
+    content: fromStore("ember-2026-11-10"),
+  },
+  {
     brand: "Sotrue",
     logo: "/customers/sotrue.png",
     photo: "/customers/photos/sotrue.jpg",
@@ -133,14 +142,17 @@ function Media({ t }: { t: Testimonial }) {
 
 /** One review: media beside the quote. `ghost` is an invisible copy used only for sizing. */
 function Slide({ t, expanded, onToggle, ghost }: { t: Testimonial; expanded: boolean; onToggle?: () => void; ghost?: boolean }) {
-  const long = t.content.length > 320;
+  // longer reviews set a size smaller so they fit beside the photo in full;
+  // only the very longest still clamp behind "More"
+  const dense = t.content.length > 300;
+  const long = t.content.length > 480;
   return (
     <div className="grid gap-8 @2xl:grid-cols-[1fr_1.1fr] @2xl:items-center">
       <Media t={t} />
       <blockquote>
         {/* oversized open-quote, as on the landing page's customer quote */}
         <div aria-hidden className="h-9 select-none font-serif text-[72px] font-bold leading-[0.9] text-[#b8c4ff]">&ldquo;</div>
-        <p className={`mt-2 whitespace-pre-line text-[16.5px] leading-[1.65] text-neutral-900 ${long && !expanded ? "line-clamp-6" : ""}`}>
+        <p className={`mt-2 whitespace-pre-line text-neutral-900 ${dense ? "text-[15px] leading-[1.6]" : "text-[16.5px] leading-[1.65]"} ${long && !expanded ? "line-clamp-8" : ""}`}>
           {t.content}
         </p>
         {long && (

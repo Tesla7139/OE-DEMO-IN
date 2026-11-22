@@ -41,6 +41,9 @@ const BIG_STORES = new Set([
   "Paradyes",
 ]);
 
+// Reviews pinned into the first row regardless of score — Ember quotes a month of results.
+const FEATURED_IDS = ["ember-2026-11-10"];
+
 // Does the review cite a measurable / quantified outcome?
 function isQuantified(text: string) {
   return (
@@ -101,7 +104,11 @@ const rankedReviews: Review[] = (() => {
   // very top — keeping their existing relative order.
   const withCountry = byStrip.filter((r) => !!brandInfo[r.name]?.country);
   const withoutCountry = byStrip.filter((r) => !brandInfo[r.name]?.country);
-  return [...withCountry, ...withoutCountry];
+  const byCountry = [...withCountry, ...withoutCountry];
+  // Hand-picked reviews go into the first row, second slot (after the top brand).
+  const featured = byCountry.filter((r) => FEATURED_IDS.includes(r.id));
+  const unfeatured = byCountry.filter((r) => !FEATURED_IDS.includes(r.id));
+  return [...unfeatured.slice(0, 1), ...featured, ...unfeatured.slice(1)];
 })();
 
 const displayedReviews: Review[] = rankedReviews.slice(0, MAX_REVIEWS_COUNT);
