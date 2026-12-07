@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BarChart3, Check, ChevronDown, ChevronRight, CircleUserRound, Globe, MapPin, MessageSquareQuote, PanelLeftClose, PanelLeftOpen, Pencil, Play, Settings, Sparkles, Wallet } from "lucide-react";
+import { BarChart3, Check, ChevronDown, ChevronRight, CircleUserRound, Globe, MapPin, MessageCircle, MessageSquareQuote, PanelLeftClose, PanelLeftOpen, Pencil, Play, Settings, Sparkles, Wallet } from "lucide-react";
 import type { DemoStore } from "@/lib/site";
 import { APP_STORE_URL as APP_URL } from "@/lib/site";
 import type { Addr } from "./DemoMock";
@@ -12,12 +12,13 @@ import { AnalyticsMock } from "./AnalyticsMock";
 import { SettingsMock } from "./SettingsMock";
 import { TestimonialsMock } from "./TestimonialsMock";
 import { CustomerAccountMock } from "./CustomerAccountMock";
+import { WhatsAppFlowMock } from "./WhatsAppFlowMock";
 import { TourOverlay, type TourRect } from "./TourOverlay";
 import { ShopifyAppStoreBadge } from "./ShopifyAppStoreBadge";
 import { BuiltForShopifyBadge } from "./BuiltForShopifyBadge";
 
 
-type Tab = "editing" | "cod-prepaid" | "account" | "address" | "cancel" | "analytics" | "config" | "testimonials";
+type Tab = "editing" | "cod-prepaid" | "account" | "whatsapp" | "address" | "cancel" | "analytics" | "config" | "testimonials";
 type Tour = "editing" | "cod-prepaid" | "address";
 type Section = "contact" | "shipping" | "order" | "discount" | "cancel";
 
@@ -34,6 +35,8 @@ const NAV_FEATURES: { key: Tab; label: string; icon: React.ComponentType<{ class
   { key: "cod-prepaid", label: "COD to Prepaid", icon: Wallet },
   // no guided tour — opens the shopper's Shopify account, where the order is editable too
   { key: "account", label: "Customer account", icon: CircleUserRound },
+  // no guided tour — the order-confirmation message on WhatsApp, whose button opens order editing
+  { key: "whatsapp", label: "WhatsApp flow", icon: MessageCircle },
   { key: "address", label: "Address validation", icon: MapPin },
   // no guided tour — these just show their screen
   { key: "analytics", label: "Analytics", icon: BarChart3 },
@@ -48,7 +51,7 @@ const DEMO_RATIO = 0.85;
 const RAIL_SHARE = 0.26;
 
 /** Tabs that aren't the storefront, so they skip the store-URL browser bezel. */
-const NO_BEZEL: ReadonlySet<Tab> = new Set(["account", "analytics", "config", "testimonials"]);
+const NO_BEZEL: ReadonlySet<Tab> = new Set(["account", "whatsapp", "analytics", "config", "testimonials"]);
 
 
 type ActionPill = {
@@ -314,6 +317,9 @@ const FINALE: Record<Tab, { action: string; brand?: string; stat?: string }> = {
     action: "handle cancellations",
     brand: "Gladful",
     stat: "saw far fewer cancelled orders once shoppers could self-edit instead.",
+  },
+  whatsapp: {
+    action: "let shoppers edit from WhatsApp",
   },
   account: {
     action: "let shoppers edit from their account",
@@ -1107,6 +1113,7 @@ export function GuidedEditor({ store }: { store: DemoStore }) {
                   <DemoMock store={store} initialOpen="cancel" forceOpen="cancel" maxHeight={bodyH} />
                 )}
                 {tab === "account" && <CustomerAccountMock store={store} maxHeight={bodyH} />}
+                {tab === "whatsapp" && <WhatsAppFlowMock store={store} maxHeight={bodyH} onEditOrder={() => selectFeature("editing")} />}
                 {tab === "analytics" && <AnalyticsMock store={store} embedded withHome maxHeight={bodyH} />}
                 {tab === "config" && <SettingsMock store={store} maxHeight={bodyH} />}
                 {tab === "testimonials" && <TestimonialsMock maxHeight={bodyH} />}
