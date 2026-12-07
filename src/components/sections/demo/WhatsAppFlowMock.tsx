@@ -72,10 +72,7 @@ export function WhatsAppFlowMock({ store, maxHeight = 560, onEditOrder }: { stor
               <p className="mt-3 font-bold">
                 Please be careful of fraudulent calls , SMS and What’s App ! Recode will never call you with offers pertaining to free gifts or prizes or ask for payments through links.
               </p>
-              <div className="mt-2 flex items-end justify-between gap-3">
-                <span className="text-[13px]" style={{ color: WA.muted }}>• Love Recode</span>
-                <span className="shrink-0 text-[11px]" style={{ color: WA.muted }}>4:04 PM</span>
-              </div>
+              <div className="mt-1 text-right text-[11px]" style={{ color: WA.muted }}>4:04 PM</div>
             </div>
 
             {/* call-to-action button: opens the order-editing page */}
