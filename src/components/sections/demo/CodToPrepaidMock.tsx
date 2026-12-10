@@ -272,6 +272,7 @@ export function CodToPrepaidMock({
   tourRefs,
   onPaid,
   maxHeight,
+  onPhone = false,
 }: {
   store: DemoStore;
   tourRefs?: {
@@ -281,6 +282,8 @@ export function CodToPrepaidMock({
   onPaid?: () => void;
   /** Caps the window and scrolls inside it, matching the order-editing window. */
   maxHeight?: number;
+  /** Phone-sized storefront: one column, scrolled by the phone screen around it. */
+  onPhone?: boolean;
 }) {
   const brand = readableBrand(store.brandColor);
   const currency = store.currency || "INR";
@@ -383,11 +386,11 @@ export function CodToPrepaidMock({
         {/* Same two-column shell as the order-editing window: actions on the left,
             order summary in a right-hand aside. */}
         <div
-          className={`grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] @5xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] ${maxHeight ? "lg:no-scrollbar lg:h-[var(--demo-h)] lg:overflow-y-auto" : ""}`}
+          className={onPhone ? "grid grid-cols-1" : `grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] @5xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] ${maxHeight ? "lg:no-scrollbar lg:h-[var(--demo-h)] lg:overflow-y-auto" : ""}`}
           style={maxHeight ? ({ "--demo-h": `${maxHeight}px` } as CSSProperties) : undefined}
         >
           {/* ================= LEFT: confirmation, prepaid nudge, offers ================= */}
-          <div className="border-border p-4 lg:border-r @5xl:px-10 @5xl:py-7 @5xl:[&>*]:ml-auto @5xl:[&>*]:max-w-[600px]">
+          <div className={onPhone ? "p-4" : "border-border p-4 lg:border-r @5xl:px-10 @5xl:py-7 @5xl:[&>*]:ml-auto @5xl:[&>*]:max-w-[600px]"}>
             {/* confirmation header — pinned at the very top, as in the editing window */}
             <div className="mb-3 flex items-center gap-3">
               <span

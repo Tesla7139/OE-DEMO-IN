@@ -76,6 +76,7 @@ export function DemoMock({
   onUpsellAdded,
   addressValidation = false,
   scriptedValidation = false,
+  onPhone = false,
 }: {
   store: DemoStore;
   initialOpen?: Section | null;
@@ -92,6 +93,8 @@ export function DemoMock({
   addressValidation?: boolean;
   /** Use the scripted correction (guided tour) instead of a live postal lookup. */
   scriptedValidation?: boolean;
+  /** Phone-sized storefront: one column, scrolled by the phone screen around it. */
+  onPhone?: boolean;
   /** External refs (owned by a parent tour controller) attached to key elements. */
   tourRefs?: {
     countdown?: React.RefObject<HTMLDivElement | null>;
@@ -352,11 +355,11 @@ export function DemoMock({
           grey summary panel fills the right half — instead of stretching edge to edge */}
       <div className="@container bg-white">
         <div
-          className={`grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] @5xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] ${maxHeight ? "lg:no-scrollbar lg:h-[var(--demo-h)] lg:overflow-y-auto" : ""}`}
+          className={onPhone ? "grid grid-cols-1" : `grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] @5xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] ${maxHeight ? "lg:no-scrollbar lg:h-[var(--demo-h)] lg:overflow-y-auto" : ""}`}
           style={maxHeight ? ({ "--demo-h": `${maxHeight}px` } as CSSProperties) : undefined}
         >
           {/* LEFT: confirmation + editing panel OR one-tap upsell panel */}
-          <div className="border-border p-4 lg:border-r @5xl:px-10 @5xl:py-7 @5xl:[&>*]:ml-auto @5xl:[&>*]:max-w-[600px]">
+          <div className={onPhone ? "p-4" : "border-border p-4 lg:border-r @5xl:px-10 @5xl:py-7 @5xl:[&>*]:ml-auto @5xl:[&>*]:max-w-[600px]"}>
             {demoMode === "onetap" ? (
               <OneTapPanel store={store} brand={brand} addBtnRef={oneTapAddBtnRef} />
             ) : (
@@ -485,7 +488,7 @@ export function DemoMock({
                           </div>
                           <Field label="Address 1" value={addr.line1} onChange={(v) => setAddr({ ...addr, line1: v })} emphasize={emphasis.line1 || formEmphasis} invalid={addrFlagged} valid={addrValidated} error={addrFlagged ? "Street address could not be fully validated. Please review." : undefined} />
                           <Field label="Address 2" value="" onChange={() => {}} />
-                          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
+                          <div className={`grid grid-cols-2 gap-2.5 ${onPhone ? "" : "lg:grid-cols-3"}`}>
                             <Field label="City" value={addr.city} onChange={(v) => setAddr({ ...addr, city: v })} emphasize={emphasis.city || formEmphasis} invalid={addrFlagged} valid={addrValidated} />
                             <SelectInput label={countryByName(country).regionLabel} value={addr.state} onChange={(v) => setAddr({ ...addr, state: v })} options={countryByName(country).regions} emphasize={emphasis.city || formEmphasis} />
                             <Field label="PIN Code" value={addr.zip} onChange={(v) => { zipTouched.current = true; setAddr({ ...addr, zip: v }); }} emphasize={emphasis.zip || formEmphasis} invalid={addrFlagged} valid={addrValidated} error={addrFlagged ? "PIN code could not be validated." : undefined} />

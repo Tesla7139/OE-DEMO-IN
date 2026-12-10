@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BarChart3, Check, ChevronDown, ChevronRight, CircleUserRound, Globe, MapPin, MessageCircle, MessageSquareQuote, PanelLeftClose, PanelLeftOpen, Pencil, Play, Settings, Sparkles, Wallet } from "lucide-react";
+import { BarChart3, Check, ChevronDown, ChevronRight, CircleUserRound, Globe, MapPin, MessageCircle, MessageSquareQuote, Monitor, PanelLeftClose, PanelLeftOpen, Pencil, Play, Settings, Smartphone, Sparkles, Wallet } from "lucide-react";
 import type { DemoStore } from "@/lib/site";
 import { APP_STORE_URL as APP_URL } from "@/lib/site";
 import type { Addr } from "./DemoMock";
@@ -13,6 +13,7 @@ import { SettingsMock } from "./SettingsMock";
 import { TestimonialsMock } from "./TestimonialsMock";
 import { CustomerAccountMock } from "./CustomerAccountMock";
 import { WhatsAppFlowMock } from "./WhatsAppFlowMock";
+import { PhoneFrame, PHONE_PAGE_H } from "./PhoneFrame";
 import { TourOverlay, type TourRect } from "./TourOverlay";
 import { ShopifyAppStoreBadge } from "./ShopifyAppStoreBadge";
 import { BuiltForShopifyBadge } from "./BuiltForShopifyBadge";
@@ -52,6 +53,9 @@ const RAIL_SHARE = 0.26;
 
 /** Tabs that aren't the storefront, so they skip the store-URL browser bezel. */
 const NO_BEZEL: ReadonlySet<Tab> = new Set(["account", "whatsapp", "analytics", "config", "testimonials"]);
+
+/** Shopper-facing tabs that can also be shown on a phone (the Desktop / Mobile toggle). */
+const PHONE_TABS: ReadonlySet<Tab> = new Set(["editing", "cod-prepaid", "account"]);
 
 
 type ActionPill = {
@@ -368,6 +372,7 @@ export function GuidedEditor({ store }: { store: DemoStore }) {
   const [topMenuOpen, setTopMenuOpen] = useState(false); // desktop feature dropdown, shown while the rail is collapsed
   const [activePill, setActivePill] = useState<ActionPill["key"]>("tour");
   const [editView, setEditView] = useState<"thankyou" | "orderstatus">("thankyou"); // order-edit surface
+  const [device, setDevice] = useState<"desktop" | "mobile">("desktop"); // Desktop / Mobile toggle (PHONE_TABS only)
 
   // lifted tour state
   const [activeTour, setActiveTour] = useState<Tour | null>(null);
@@ -817,7 +822,10 @@ export function GuidedEditor({ store }: { store: DemoStore }) {
     </button>
   );
   // storefront tabs spend ~57px on the store-URL bezel, so their body gives that back once the window has grown
-  const bodyH = NO_BEZEL.has(tab) ? demoH : Math.max(DEMO_H, demoH - 57);
+  // on a phone, the phone draws its own address bar, so the window drops the desktop bezel
+  const onPhone = device === "mobile" && PHONE_TABS.has(tab);
+  const bodyH = NO_BEZEL.has(tab) || onPhone ? demoH : Math.max(DEMO_H, demoH - 57);
+  const inPhone = (page: React.ReactNode, url = domain) => (onPhone ? <PhoneFrame height={bodyH} domain={url}>{page}</PhoneFrame> : page);
 
   const editingForceOpen: Section | null =
     activeTour === "editing"
@@ -1029,6 +1037,29 @@ export function GuidedEditor({ store }: { store: DemoStore }) {
               </div>
             )}
 
+            {/* Desktop / Mobile — shows the shopper's page on a phone (desktop screens only) */}
+            {PHONE_TABS.has(tab) && (
+              <div className="hidden shrink-0 items-center gap-1 rounded-full bg-white/70 p-1 shadow-soft-md ring-1 ring-neutral-200 lg:flex">
+                {([["desktop", "Desktop", Monitor], ["mobile", "Mobile", Smartphone]] as const).map(([key, label, Icon]) => {
+                  const active = device === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setDevice(key)}
+                      aria-pressed={active}
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
+                        active ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-800"
+                      }`}
+                    >
+                      <Icon className="size-3.5" />
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <a
               href={APP_URL}
               target="_blank"
@@ -1054,7 +1085,7 @@ export function GuidedEditor({ store }: { store: DemoStore }) {
           {/* body — the editing window: browser bezel (store URL) + sliding mock */}
           <div ref={windowRef} className="relative z-10 w-full overflow-hidden rounded-2xl bg-white shadow-soft-xl" style={{ border: "1.5px solid #1f2430" }}>
             {/* browser bezel with the store URL */}
-            {!NO_BEZEL.has(tab) && (
+            {!NO_BEZEL.has(tab) && !onPhone && (
             <div className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2.5">
               {/* store logo — in place of the traffic-light dots */}
               {store.logo ? (
@@ -1070,32 +1101,34 @@ export function GuidedEditor({ store }: { store: DemoStore }) {
             )}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
-                key={tab === "editing" ? `editing-${editView}` : tab}
+                key={`${tab === "editing" ? `editing-${editView}` : tab}-${onPhone ? "mobile" : "desktop"}`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.12 }}
               >
-                {tab === "editing" && (
+                {tab === "editing" && inPhone(
                   <DemoMock
                     key={`demo-${demoResetKey}-${editView}`}
                     store={store}
                     initialOpen={null}
                     forceOpen={editingForceOpen}
                     pageContext={editView}
-                    maxHeight={bodyH}
+                    maxHeight={onPhone ? undefined : bodyH}
+                    onPhone={onPhone}
                     tourRefs={{ countdown: countdownRef, shippingRow: shippingRowRef, addressForm: addressFormRef, addressBlock: addressBlockRef, saveBtn: saveBtnRef, orderRow: orderRowRef, orderBtn: orderBtnRef, orderPlusBtn: orderPlusBtnRef, payPanel: payPanelRef, payBtn: payBtnRef, sections: sectionsRef }}
                     addressOverride={addrOverride}
                     qtyBump={qtyBump}
-                  />
+                  />,
                 )}
-                {tab === "cod-prepaid" && (
+                {tab === "cod-prepaid" && inPhone(
                   <CodToPrepaidMock
                     key={`cod-${codResetKey}`}
                     store={store}
-                    maxHeight={bodyH}
+                    maxHeight={onPhone ? undefined : bodyH}
+                    onPhone={onPhone}
                     tourRefs={{ offerCard: codOfferRef, payBtn: codPayBtnRef }}
-                  />
+                  />,
                 )}
                 {tab === "address" && (
                   <DemoMock
@@ -1112,7 +1145,7 @@ export function GuidedEditor({ store }: { store: DemoStore }) {
                 {tab === "cancel" && (
                   <DemoMock store={store} initialOpen="cancel" forceOpen="cancel" maxHeight={bodyH} />
                 )}
-                {tab === "account" && <CustomerAccountMock store={store} maxHeight={bodyH} />}
+                {tab === "account" && inPhone(<CustomerAccountMock store={store} maxHeight={onPhone ? PHONE_PAGE_H : bodyH} />, `${domain}/account`)}
                 {tab === "whatsapp" && <WhatsAppFlowMock store={store} maxHeight={bodyH} onEditOrder={() => selectFeature("editing")} />}
                 {tab === "analytics" && <AnalyticsMock store={store} embedded withHome maxHeight={bodyH} />}
                 {tab === "config" && <SettingsMock store={store} maxHeight={bodyH} />}

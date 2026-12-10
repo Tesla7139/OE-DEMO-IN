@@ -58,7 +58,7 @@ export function OrderDetails({
   return (
     <div className="rounded-xl border border-border p-5">
       <h3 className="text-[17px] font-bold text-neutral-900">Order details</h3>
-      <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-5 @lg:grid-cols-2">
         <Block label="Contact information">
           <div>{email}</div>
         </Block>

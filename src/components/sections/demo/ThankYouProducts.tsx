@@ -48,7 +48,7 @@ export function ThankYouProducts({
               Recommended for you
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 @lg:grid-cols-3">
             {products.map((p, i) => (
               <div key={i} className="flex flex-col rounded-xl border border-border p-2.5">
                 <div className="aspect-square w-full overflow-hidden rounded-lg border border-border bg-neutral-50">
